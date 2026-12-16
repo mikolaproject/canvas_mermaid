@@ -1,11 +1,12 @@
 {
   "version": "0.2",
-  "language": "en",
   "words": [
-    "flowchart",
+    "blinkmacsystemfont",
+    "cspell",
+    "drupalcode",
     "jsdelivr",
-    "mikolaproject",
-    "npmjs",
-    "revert"
+    "panzoom",
+    "unrecognized",
+    "zoomable"
   ]
 }
