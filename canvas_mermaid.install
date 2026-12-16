@@ -1,0 +1,116 @@
+<?php
+
+/**
+ * @file
+ * Install, update and uninstall functions for Canvas Mermaid Diagrams.
+ */
+
+declare(strict_types=1);
+
+use Drupal\Core\File\FileSystemInterface;
+
+/**
+ * Implements hook_requirements().
+ */
+function canvas_mermaid_requirements(string $phase): array {
+  $requirements = [];
+
+  if ($phase === 'runtime') {
+    $candidates = [
+      '/libraries/mermaid/dist/mermaid.min.js',
+      '/libraries/mermaid/mermaid.min.js',
+    ];
+    $found_path = NULL;
+    foreach ($candidates as $path) {
+      if (is_file(DRUPAL_ROOT . $path)) {
+        $found_path = $path;
+        break;
+      }
+    }
+
+    $requirements['canvas_mermaid_library'] = [
+      'title' => t('Mermaid.js library'),
+      'value' => $found_path !== NULL
+        ? t('Installed locally (@path)', ['@path' => $found_path])
+        : t('Using CDN fallback (jsDelivr)'),
+      'severity' => $found_path !== NULL ? REQUIREMENT_OK : REQUIREMENT_WARNING,
+      'description' => $found_path !== NULL
+        ? t('Local Mermaid.js library is loaded directly from your server.')
+        : t('Automatic download failed or file was removed. Place <code>mermaid.min.js</code> at <code>web/libraries/mermaid/dist/mermaid.min.js</code>.'),
+    ];
+  }
+
+  return $requirements;
+}
+
+/**
+ * Implements hook_install().
+ */
+function canvas_mermaid_install(): void {
+  _canvas_mermaid_download_library();
+
+  if (!\Drupal::moduleHandler()->moduleExists('canvas')) {
+    return;
+  }
+
+  // Trigger Canvas component discovery so sdc.canvas_mermaid.diagram is active.
+  if (\Drupal::hasService('Drupal\canvas\ComponentSource\ComponentSourceManager')) {
+    \Drupal::service('Drupal\canvas\ComponentSource\ComponentSourceManager')->generateComponents();
+  }
+
+  $component_storage = \Drupal::entityTypeManager()->getStorage('component');
+  $component = $component_storage->load('sdc.canvas_mermaid.diagram');
+  if ($component && !$component->status()) {
+    $component->enable()->save();
+  }
+}
+
+/**
+ * Downloads mermaid.min.js locally into web/libraries/mermaid/dist/.
+ */
+function _canvas_mermaid_download_library(): void {
+  $target_dir = DRUPAL_ROOT . '/libraries/mermaid/dist';
+  $target_file = $target_dir . '/mermaid.min.js';
+
+  if (is_file($target_file)) {
+    return;
+  }
+
+  /** @var \Drupal\Core\File\FileSystemInterface $file_system */
+  $file_system = \Drupal::service('file_system');
+  if (!$file_system->prepareDirectory($target_dir, FileSystemInterface::CREATE_DIRECTORY | FileSystemInterface::MODIFY_PERMISSIONS)) {
+    \Drupal::logger('canvas_mermaid')->warning('Could not create directory @dir for Mermaid.js library.', ['@dir' => $target_dir]);
+    return;
+  }
+
+  $url = 'https://cdn.jsdelivr.net/npm/mermaid@12.4.1/dist/mermaid.min.js';
+  try {
+    $response = \Drupal::httpClient()->get($url, ['timeout' => 30]);
+    $contents = (string) $response->getBody();
+    if ($contents !== '' && file_put_contents($target_file, $contents) !== FALSE) {
+      \Drupal::messenger()->addStatus(t('Mermaid.js library was downloaded locally to @path.', [
+        '@path' => '/libraries/mermaid/dist/mermaid.min.js',
+      ]));
+    }
+  }
+  catch (\Throwable $e) {
+    \Drupal::logger('canvas_mermaid')->warning('Failed to download Mermaid.js library automatically: @message', [
+      '@message' => $e->getMessage(),
+    ]);
+  }
+}
+
+/**
+ * Implements hook_uninstall().
+ */
+function canvas_mermaid_uninstall(): void {
+  if (!\Drupal::moduleHandler()->moduleExists('canvas')) {
+    return;
+  }
+
+  $component_storage = \Drupal::entityTypeManager()->getStorage('component');
+  $component = $component_storage->load('sdc.canvas_mermaid.diagram');
+  if ($component) {
+    $component->delete();
+  }
+}

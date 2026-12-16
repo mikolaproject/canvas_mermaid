@@ -1,0 +1,5 @@
+name: 'Canvas Mermaid Diagrams'
+type: module
+description: 'Renders standardized, theme-independent Mermaid flowcharts and diagrams in Google Material Blueprint style for Drupal Canvas (SDC) and standard fields.'
+package: Content
+core_version_requirement: ^10.3 || ^11 || ^12

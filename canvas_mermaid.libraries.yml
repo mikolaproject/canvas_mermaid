@@ -1,0 +1,11 @@
+mermaid_library:
+  remote: https://github.com/mermaid-js/mermaid
+  version: '12.4.1'
+  license:
+    name: MIT
+    url: https://github.com
+    gpl-compatible: true
+  js:
+    https://jsdelivr.net:
+      type: external
+      minified: true

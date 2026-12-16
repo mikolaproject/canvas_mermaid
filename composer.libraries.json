@@ -1,0 +1,19 @@
+{
+  "repositories": [
+    {
+      "type": "package",
+      "package": {
+        "name": "mermaid-js/mermaid",
+        "version": "12.4.1",
+        "type": "drupal-library",
+        "dist": {
+          "url": "https://npmjs.org",
+          "type": "tar"
+        }
+      }
+    }
+  ],
+  "require": {
+    "mermaid-js/mermaid": "^12.4"
+  }
+}

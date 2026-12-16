@@ -1,0 +1,33 @@
+<?php
+
+/**
+ * @file
+ * Primary module hooks for Canvas Mermaid Diagrams module.
+ */
+
+declare(strict_types=1);
+
+/**
+ * Implements hook_library_info_alter().
+ */
+function canvas_mermaid_library_info_alter(array &$libraries, string $extension): void {
+  if ($extension !== 'canvas_mermaid' || !isset($libraries['mermaid_library'])) {
+    return;
+  }
+
+  $candidates = [
+    '/libraries/mermaid/dist/mermaid.min.js',
+    '/libraries/mermaid/mermaid.min.js',
+  ];
+
+  foreach ($candidates as $path) {
+    if (is_file(DRUPAL_ROOT . $path)) {
+      $libraries['mermaid_library']['js'] = [
+        $path => [
+          'minified' => TRUE,
+        ],
+      ];
+      break;
+    }
+  }
+}

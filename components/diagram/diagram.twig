@@ -1,0 +1,41 @@
+{% set attributes = attributes|default(create_attribute()) %}
+{% set show_fullscreen = enable_fullscreen is defined ? enable_fullscreen : true %}
+{% set standard = diagram_standard|default('material_blueprint') %}
+{% set scheme = color_scheme|default('auto') %}
+
+{{ attach_library('core/once') }}
+{{ attach_library('canvas_mermaid/mermaid_library') }}
+
+<figure{{ attributes.addClass('cm-diagram') }} data-cm-diagram data-cm-standard="{{ standard }}" data-cm-scheme="{{ scheme }}">
+  {% if title or show_fullscreen %}
+    <header class="cm-diagram__header">
+      {% if title %}
+        <div class="cm-diagram__title">{{ title }}</div>
+      {% else %}
+        <span class="cm-diagram__badge">Diagram</span>
+      {% endif %}
+
+      {% if show_fullscreen %}
+        <button type="button" class="cm-diagram__btn" data-cm-expand aria-label="{{ 'Expand diagram'|t }}" title="{{ 'Expand diagram'|t }}">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="15 3 21 3 21 9"></polyline>
+            <polyline points="9 21 3 21 3 15"></polyline>
+            <line x1="21" y1="3" x2="14" y2="10"></line>
+            <line x1="3" y1="21" x2="10" y2="14"></line>
+          </svg>
+          <span>{{ 'Expand'|t }}</span>
+        </button>
+      {% endif %}
+    </header>
+  {% endif %}
+
+  <div class="cm-diagram__viewport" data-cm-viewport>
+    <pre class="cm-diagram__source" data-cm-source>{{ code|trim }}</pre>
+    <div class="cm-diagram__canvas" data-cm-target></div>
+    <div class="cm-diagram__error" data-cm-error hidden></div>
+  </div>
+
+  {% if caption %}
+    <figcaption class="cm-diagram__caption">{{ caption }}</figcaption>
+  {% endif %}
+</figure>

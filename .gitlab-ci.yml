@@ -1,0 +1,12 @@
+include:
+  - project: $_GITLAB_TEMPLATES_REPO
+    ref: $_GITLAB_TEMPLATES_REF
+    file:
+      - '/includes/include.drupalci.main.yml'
+      - '/includes/include.drupalci.variables.yml'
+      - '/includes/include.drupalci.hidden-variables.yml'
+
+variables:
+  _PHPCS_EXTRA: '--standard=Drupal,DrupalPractice'
+  _CSPELL_IGNORE_PATHS: '.cspell.json'
+  SKIP_PHPUNIT: '1'

@@ -1,0 +1,66 @@
+'$schema': 'https://drupalcode.org'
+name: 'Mermaid Diagram'
+status: 'stable'
+description: 'Renders Mermaid flowcharts and architecture diagrams using Material 3, ISO 5807/C4, or Drupal CMS 2 design tokens.'
+group: 'Diagrams'
+props:
+  type: object
+  required:
+    - code
+  properties:
+    title:
+      type: string
+      title: 'Diagram title'
+      description: 'Optional heading displayed above the diagram.'
+      examples:
+        - 'System Architecture'
+    code:
+      type: string
+      pattern: '(.|\r?\n)*'
+      title: 'Mermaid definition'
+      description: 'Mermaid diagram syntax (flowchart, sequenceDiagram, stateDiagram, etc.).'
+      examples:
+        - |
+          flowchart LR
+              A[Start] --> B{Valid?}
+              B -->|Yes| C[Process]
+              B -->|No| D[Reject]
+    caption:
+      type: string
+      title: 'Caption'
+      description: 'Optional explanatory caption below the diagram.'
+      examples:
+        - 'Figure 1. Standard data processing flow.'
+    diagram_standard:
+      type: string
+      title: 'Diagram standard'
+      description: 'Visual standard: Material 3 Blueprint (default), ISO 5807 / C4 Technical, or Drupal CMS 2 Theme Tokens.'
+      enum:
+        - 'material_blueprint'
+        - 'iso_c4'
+        - 'theme_tokens'
+      default: 'material_blueprint'
+      examples:
+        - 'material_blueprint'
+    color_scheme:
+      type: string
+      title: 'Color scheme'
+      description: 'Applies to Material 3 and ISO 5807/C4 standards. Drupal CMS 2 Design Tokens follow the active site theme.'
+      enum:
+        - 'auto'
+        - 'light'
+        - 'dark'
+      default: 'auto'
+      examples:
+        - 'auto'
+    enable_fullscreen:
+      type: boolean
+      title: 'Enable fullscreen zoom button'
+      default: true
+      examples:
+        - true
+libraryOverrides:
+  dependencies:
+    - core/drupal
+    - core/once
+    - canvas_mermaid/mermaid_library
