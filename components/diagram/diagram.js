@@ -50,8 +50,7 @@
         if (typeof window.mermaid !== 'undefined') {
           clearInterval(timer);
           resolve(true);
-        }
-        else if (Date.now() - start >= maxWaitMs) {
+        } else if (Date.now() - start >= maxWaitMs) {
           clearInterval(timer);
           resolve(false);
         }
@@ -76,7 +75,7 @@
     const normalizedCode = code.includes('\n')
       ? code
       : code.replace(
-          /([\]\}\)"]|end)\s+(?=(subgraph|end|direction|[a-zA-Z0-9_-]+\s*(?:-->|==>|-\.->|@\{)))/g,
+          /([\]})"']|end)\s+(?=(subgraph|end|direction|[a-zA-Z0-9_-]+\s*(?:-->|==>|-\.->|@\{)))/g,
           '$1\n',
         );
 
@@ -98,8 +97,7 @@
         errorEl.hidden = true;
         errorEl.textContent = '';
       }
-    }
-    catch (err) {
+    } catch (err) {
       container.setAttribute('data-cm-rendered', 'false');
       if (errorEl) {
         errorEl.hidden = false;
@@ -181,6 +179,8 @@
       updateTransform();
     };
 
+    let closeModal;
+
     const onKeyDown = (e) => {
       if (e.key === 'Escape') {
         closeModal();
@@ -204,14 +204,14 @@
       bodyEl.classList.remove('is-dragging');
     };
 
-    function closeModal() {
+    closeModal = () => {
       document.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('mousemove', onMouseMove);
       window.removeEventListener('mouseup', onMouseUp);
       modal.remove();
       document.body.style.overflow = prevOverflow;
       window.scrollTo({ top: savedScrollY, behavior: 'instant' });
-    }
+    };
 
     bodyEl.addEventListener(
       'wheel',
@@ -251,8 +251,7 @@
           isDragging = true;
           startX = e.touches[0].clientX - translateX;
           startY = e.touches[0].clientY - translateY;
-        }
-        else if (e.touches.length === 2) {
+        } else if (e.touches.length === 2) {
           isDragging = false;
           initialPinchDistance = getPinchDistance(e.touches);
           initialPinchScale = scale;
@@ -269,11 +268,13 @@
           translateX = e.touches[0].clientX - startX;
           translateY = e.touches[0].clientY - startY;
           updateTransform();
-        }
-        else if (e.touches.length === 2 && initialPinchDistance) {
+        } else if (e.touches.length === 2 && initialPinchDistance) {
           const currentDistance = getPinchDistance(e.touches);
           const ratio = currentDistance / initialPinchDistance;
-          scale = Math.min(4, Math.max(0.3, +(initialPinchScale * ratio).toFixed(2)));
+          scale = Math.min(
+            4,
+            Math.max(0.3, +(initialPinchScale * ratio).toFixed(2)),
+          );
           updateTransform();
         }
       },
@@ -298,16 +299,18 @@
 
   Drupal.behaviors.canvasMermaidDiagram = {
     attach(context) {
-      once('canvas-mermaid', '[data-cm-diagram]', context).forEach((container) => {
-        renderDiagram(container);
+      once('canvas-mermaid', '[data-cm-diagram]', context).forEach(
+        (container) => {
+          renderDiagram(container);
 
-        const expandBtn = container.querySelector('[data-cm-expand]');
-        if (expandBtn) {
-          expandBtn.addEventListener('click', () => {
-            openFullscreenModal(container);
-          });
-        }
-      });
+          const expandBtn = container.querySelector('[data-cm-expand]');
+          if (expandBtn) {
+            expandBtn.addEventListener('click', () => {
+              openFullscreenModal(container);
+            });
+          }
+        },
+      );
     },
   };
 })(Drupal, once);
